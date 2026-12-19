@@ -510,8 +510,14 @@
         function updateAuthUI() {
             const section = document.getElementById('auth-section');
             if (currentUser) {
+                let adminBtn = '';
+                if (currentUser.role === 'manager') {
+                    adminBtn = '<button class="login-btn" onclick="openAdmin()" style="background: rgba(255,193,7,0.3);">⚙️ Админка</button>';
+                }
+                
                 section.innerHTML = `
                     <div class="user-info">
+                        ${adminBtn}
                         <span>👤 ${currentUser.name}</span>
                         <button class="login-btn" onclick="logout()">Выйти</button>
                     </div>
@@ -537,6 +543,137 @@
             document.body.appendChild(notif);
             setTimeout(() => notif.remove(), 3000);
         }
+
+                // === АДМИНКА ===
+        function openAdmin() {
+            if (!currentUser || currentUser.role !== 'manager') {
+                showNotification('❌ Доступ запрещён', 'error');
+                return;
+            }
+            renderAdminProducts();
+            document.getElementById('admin-modal').classList.add('active');
+        }
+        
+        function closeAdmin() {
+            document.getElementById('admin-modal').classList.remove('active');
+        }
+        
+        function renderAdminProducts() {
+            const container = document.getElementById('admin-products-list');
+            if (products.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:#999;">Нет товаров</p>';
+                return;
+            }
+            
+            container.innerHTML = products.map(p => `
+                <div class="cart-item">
+                    <div class="cart-item-info">
+                        <div class="cart-item-name">${p.name}</div>
+                        <div style="color:#667eea; font-weight:bold;">${p.price.toLocaleString()} ₽</div>
+                    </div>
+                    <button class="remove-btn" onclick="deleteProduct(${p.id})">🗑️ Удалить</button>
+                </div>
+            `).join('');
+        }
+        
+        async function addProduct() {
+            const name = document.getElementById('new-product-name').value.trim();
+            const price = parseInt(document.getElementById('new-product-price').value);
+            const description = document.getElementById('new-product-desc').value.trim();
+            const image = document.getElementById('new-product-image').value.trim() || 'https://via.placeholder.com/400x200?text=Нет+фото';
+            
+            if (!name || !price || !description) {
+                showNotification('❌ Заполните название, цену и описание', 'error');
+                return;
+            }
+            
+            try {
+                const newProduct = {
+                    id: Date.now(), // Уникальный ID
+                    name,
+                    price,
+                    description,
+                    image
+                };
+                
+                products.push(newProduct);
+                
+                // Сохраняем в JSONBin
+                const response = await fetch(`${BASE_URL}/${PRODUCTS_BIN_ID}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Master-Key': API_KEY
+                    },
+                    body: JSON.stringify({ products: products })
+                });
+                
+                if (!response.ok) throw new Error('Ошибка сохранения');
+                
+                renderProducts();
+                renderAdminProducts();
+                
+                // Очищаем форму
+                document.getElementById('new-product-name').value = '';
+                document.getElementById('new-product-price').value = '';
+                document.getElementById('new-product-desc').value = '';
+                document.getElementById('new-product-image').value = '';
+                
+                showNotification('✅ Товар добавлен!');
+                
+            } catch (err) {
+                showNotification('❌ Ошибка добавления товара', 'error');
+            }
+        }
+        
+        async function deleteProduct(productId) {
+            if (!confirm('Удалить этот товар?')) return;
+            
+            try {
+                products = products.filter(p => p.id !== productId);
+                
+                const response = await fetch(`${BASE_URL}/${PRODUCTS_BIN_ID}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Master-Key': API_KEY
+                    },
+                    body: JSON.stringify({ products: products })
+                });
+                
+                if (!response.ok) throw new Error('Ошибка удаления');
+                
+                renderProducts();
+                renderAdminProducts();
+                showNotification('🗑️ Товар удалён');
+                
+            } catch (err) {
+                showNotification('❌ Ошибка удаления товара', 'error');
+            }
+        }
     </script>
+
+    <!-- МОДАЛКА АДМИНКИ -->
+<div class="modal" id="admin-modal">
+    <div class="modal-content" style="max-width: 700px;">
+        <span class="close-btn" onclick="closeAdmin()">&times;</span>
+        <h2>⚙️ Управление товарами</h2>
+        
+        <!-- Форма добавления товара -->
+        <div style="background: #f5f7fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+            <h3 style="margin-bottom: 15px;">Добавить новый товар</h3>
+            <input type="text" id="new-product-name" placeholder="Название товара">
+            <input type="number" id="new-product-price" placeholder="Цена">
+            <textarea id="new-product-desc" placeholder="Описание" rows="3"></textarea>
+            <input type="text" id="new-product-image" placeholder="URL картинки (необязательно)">
+            <button class="form-btn" onclick="addProduct()">➕ Добавить товар</button>
+        </div>
+        
+        <!-- Список товаров -->
+        <h3 style="margin-bottom: 15px;">Существующие товары</h3>
+        <div id="admin-products-list"></div>
+    </div>
+</div>
+    
 </body>
 </html>
