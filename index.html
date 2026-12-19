@@ -132,6 +132,17 @@
             border-radius: 5px;
             cursor: pointer;
         }
+        .remove-btn:hover { background: #e8414f; }
+        .edit-btn {
+            background: #ffa502;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+        .edit-btn:hover { background: #e69500; }
         .cart-total {
             margin-top: 20px;
             padding-top: 20px;
@@ -161,6 +172,7 @@
             border-radius: 8px;
             font-size: 16px;
             margin-bottom: 15px;
+            font-family: inherit;
         }
         input:focus, textarea:focus { outline: none; border-color: #667eea; }
         .form-btn {
@@ -175,7 +187,20 @@
             margin-bottom: 10px;
         }
         .form-btn:hover { opacity: 0.9; }
-        .switch-form { text-align: center; color: #667eea; cursor: pointer; }
+        .cancel-btn {
+            width: 100%;
+            padding: 14px;
+            background: #a4b0be;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-bottom: 10px;
+            display: none;
+        }
+        .cancel-btn:hover { background: #8e9ba8; }
+        .switch-form { text-align: center; color: #667eea; cursor: pointer; margin-top: 10px; }
         .switch-form:hover { text-decoration: underline; }
         
         /* УВЕДОМЛЕНИЯ */
@@ -197,6 +222,15 @@
         }
         
         .empty-cart { text-align: center; color: #999; padding: 40px 0; }
+        
+        /* АДМИНКА */
+        .admin-form {
+            background: #f5f7fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .admin-form h3 { margin-bottom: 15px; }
     </style>
 </head>
 <body>
@@ -256,11 +290,34 @@
         </div>
     </div>
 
+    <!-- МОДАЛКА АДМИНКИ -->
+    <div class="modal" id="admin-modal">
+        <div class="modal-content" style="max-width: 700px;">
+            <span class="close-btn" onclick="closeAdmin()">&times;</span>
+            <h2>⚙️ Управление товарами</h2>
+            
+            <!-- Форма добавления/редактирования товара -->
+            <div class="admin-form">
+                <h3 id="form-title">Добавить новый товар</h3>
+                <input type="hidden" id="editing-product-id">
+                <input type="text" id="new-product-name" placeholder="Название товара">
+                <input type="number" id="new-product-price" placeholder="Цена">
+                <textarea id="new-product-desc" placeholder="Описание" rows="3"></textarea>
+                <input type="text" id="new-product-image" placeholder="URL картинки (необязательно)">
+                <button class="form-btn" id="save-btn" onclick="saveProduct()">➕ Добавить товар</button>
+                <button class="cancel-btn" id="cancel-btn" onclick="cancelEdit()">❌ Отмена</button>
+            </div>
+            
+            <!-- Список товаров -->
+            <h3 style="margin-bottom: 15px;">Существующие товары</h3>
+            <div id="admin-products-list"></div>
+        </div>
+    </div>
+
     <script>
         // === КОНФИГУРАЦИЯ JSONBIN ===
         const PRODUCTS_BIN_ID = '6b26d1c526847e55ce6502cd';
         const ORDERS_BIN_ID = '6b26cb4326847e55ce64f959';
-        const USERS_BIN_ID = '6b26d1c526847e55ce6502cd'; // Создадим отдельный позже
         const API_KEY = '$2a$10$LuXh628/bq1TBgvGpEWo8emZVVwfQQLZd7Adh5k9dh8xG5LgHzYSK';
         const BASE_URL = 'https://api.jsonbin.io/v3/b';
 
@@ -287,14 +344,14 @@
                 renderProducts();
             } catch (err) {
                 document.getElementById('products-grid').innerHTML = 
-                    '<p style="text-align:center; color:red;">Ошибка загрузки товаров</p>';
+                    '<p style="text-align:center; color:red; grid-column: 1/-1;">Ошибка загрузки товаров</p>';
             }
         }
 
         function renderProducts() {
             const grid = document.getElementById('products-grid');
             if (products.length === 0) {
-                grid.innerHTML = '<p style="text-align:center;">Товары не найдены</p>';
+                grid.innerHTML = '<p style="text-align:center; grid-column: 1/-1;">Товары не найдены</p>';
                 return;
             }
             
@@ -399,14 +456,12 @@
             }
             
             try {
-                // Получаем текущие заказы
                 const getResponse = await fetch(`${BASE_URL}/${ORDERS_BIN_ID}/latest`, {
                     headers: { 'X-Master-Key': API_KEY }
                 });
                 const getData = await getResponse.json();
                 const orders = getData.record.orders || [];
                 
-                // Создаём новый заказ
                 const newOrder = {
                     ClientName: currentUser.name,
                     Username: currentUser.username,
@@ -422,7 +477,6 @@
                 
                 orders.push(newOrder);
                 
-                // Сохраняем
                 const putResponse = await fetch(`${BASE_URL}/${ORDERS_BIN_ID}`, {
                     method: 'PUT',
                     headers: {
@@ -434,7 +488,6 @@
                 
                 if (!putResponse.ok) throw new Error('Ошибка сохранения');
                 
-                // Очищаем корзину
                 cart = [];
                 saveCart();
                 updateCartCount();
@@ -476,8 +529,7 @@
                 return;
             }
             
-            // TODO: Здесь будет проверка через JSONBin users
-            // Пока используем тестового менеджера
+            // Тестовый менеджер
             if (username === 'manager' && password === 'admin123') {
                 currentUser = { username: 'manager', name: 'Менеджер', role: 'manager' };
                 localStorage.setItem('currentUser', JSON.stringify(currentUser));
@@ -499,7 +551,6 @@
                 return;
             }
             
-            // TODO: Здесь будет сохранение в JSONBin users
             currentUser = { username, name, role: 'client' };
             localStorage.setItem('currentUser', JSON.stringify(currentUser));
             updateAuthUI();
@@ -534,30 +585,21 @@
             showNotification('👋 Вы вышли из аккаунта');
         }
 
-        // === УВЕДОМЛЕНИЯ ===
-        function showNotification(message, type = 'success') {
-            const notif = document.createElement('div');
-            notif.className = 'notification';
-            notif.style.background = type === 'error' ? '#ff4757' : '#4caf50';
-            notif.textContent = message;
-            document.body.appendChild(notif);
-            setTimeout(() => notif.remove(), 3000);
-        }
-
-                // === АДМИНКА ===
+        // === АДМИНКА ===
         function openAdmin() {
             if (!currentUser || currentUser.role !== 'manager') {
                 showNotification('❌ Доступ запрещён', 'error');
                 return;
             }
             renderAdminProducts();
+            cancelEdit();
             document.getElementById('admin-modal').classList.add('active');
         }
-        
+
         function closeAdmin() {
             document.getElementById('admin-modal').classList.remove('active');
         }
-        
+
         function renderAdminProducts() {
             const container = document.getElementById('admin-products-list');
             if (products.length === 0) {
@@ -570,13 +612,18 @@
                     <div class="cart-item-info">
                         <div class="cart-item-name">${p.name}</div>
                         <div style="color:#667eea; font-weight:bold;">${p.price.toLocaleString()} ₽</div>
+                        <div style="font-size:12px; color:#999; margin-top:5px;">${p.description.substring(0, 60)}${p.description.length > 60 ? '...' : ''}</div>
                     </div>
-                    <button class="remove-btn" onclick="deleteProduct(${p.id})">🗑️ Удалить</button>
+                    <div>
+                        <button class="edit-btn" onclick="editProduct(${p.id})">✏️ Редактировать</button>
+                        <button class="remove-btn" onclick="deleteProduct(${p.id})">🗑️ Удалить</button>
+                    </div>
                 </div>
             `).join('');
         }
-        
-        async function addProduct() {
+
+        async function saveProduct() {
+            const id = document.getElementById('editing-product-id').value;
             const name = document.getElementById('new-product-name').value.trim();
             const price = parseInt(document.getElementById('new-product-price').value);
             const description = document.getElementById('new-product-desc').value.trim();
@@ -588,17 +635,25 @@
             }
             
             try {
-                const newProduct = {
-                    id: Date.now(), // Уникальный ID
-                    name,
-                    price,
-                    description,
-                    image
-                };
+                if (id) {
+                    // РЕДАКТИРОВАНИЕ
+                    const index = products.findIndex(p => p.id == id);
+                    if (index === -1) throw new Error('Товар не найден');
+                    products[index] = { ...products[index], name, price, description, image };
+                    showNotification('✅ Товар обновлён!');
+                } else {
+                    // ДОБАВЛЕНИЕ
+                    const newProduct = {
+                        id: Date.now(),
+                        name,
+                        price,
+                        description,
+                        image
+                    };
+                    products.push(newProduct);
+                    showNotification('✅ Товар добавлен!');
+                }
                 
-                products.push(newProduct);
-                
-                // Сохраняем в JSONBin
                 const response = await fetch(`${BASE_URL}/${PRODUCTS_BIN_ID}`, {
                     method: 'PUT',
                     headers: {
@@ -612,20 +667,42 @@
                 
                 renderProducts();
                 renderAdminProducts();
-                
-                // Очищаем форму
-                document.getElementById('new-product-name').value = '';
-                document.getElementById('new-product-price').value = '';
-                document.getElementById('new-product-desc').value = '';
-                document.getElementById('new-product-image').value = '';
-                
-                showNotification('✅ Товар добавлен!');
+                cancelEdit();
                 
             } catch (err) {
-                showNotification('❌ Ошибка добавления товара', 'error');
+                showNotification('❌ Ошибка сохранения товара', 'error');
             }
         }
-        
+
+        function editProduct(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            
+            document.getElementById('editing-product-id').value = product.id;
+            document.getElementById('new-product-name').value = product.name;
+            document.getElementById('new-product-price').value = product.price;
+            document.getElementById('new-product-desc').value = product.description;
+            document.getElementById('new-product-image').value = product.image;
+            
+            document.getElementById('form-title').textContent = '✏️ Редактировать товар';
+            document.getElementById('save-btn').textContent = '💾 Сохранить изменения';
+            document.getElementById('cancel-btn').style.display = 'block';
+            
+            document.getElementById('form-title').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function cancelEdit() {
+            document.getElementById('editing-product-id').value = '';
+            document.getElementById('new-product-name').value = '';
+            document.getElementById('new-product-price').value = '';
+            document.getElementById('new-product-desc').value = '';
+            document.getElementById('new-product-image').value = '';
+            
+            document.getElementById('form-title').textContent = 'Добавить новый товар';
+            document.getElementById('save-btn').textContent = '➕ Добавить товар';
+            document.getElementById('cancel-btn').style.display = 'none';
+        }
+
         async function deleteProduct(productId) {
             if (!confirm('Удалить этот товар?')) return;
             
@@ -651,29 +728,16 @@
                 showNotification('❌ Ошибка удаления товара', 'error');
             }
         }
-    </script>
 
-    <!-- МОДАЛКА АДМИНКИ -->
-<div class="modal" id="admin-modal">
-    <div class="modal-content" style="max-width: 700px;">
-        <span class="close-btn" onclick="closeAdmin()">&times;</span>
-        <h2>⚙️ Управление товарами</h2>
-        
-        <!-- Форма добавления товара -->
-        <div style="background: #f5f7fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
-            <h3 style="margin-bottom: 15px;">Добавить новый товар</h3>
-            <input type="text" id="new-product-name" placeholder="Название товара">
-            <input type="number" id="new-product-price" placeholder="Цена">
-            <textarea id="new-product-desc" placeholder="Описание" rows="3"></textarea>
-            <input type="text" id="new-product-image" placeholder="URL картинки (необязательно)">
-            <button class="form-btn" onclick="addProduct()">➕ Добавить товар</button>
-        </div>
-        
-        <!-- Список товаров -->
-        <h3 style="margin-bottom: 15px;">Существующие товары</h3>
-        <div id="admin-products-list"></div>
-    </div>
-</div>
-    
+        // === УВЕДОМЛЕНИЯ ===
+        function showNotification(message, type = 'success') {
+            const notif = document.createElement('div');
+            notif.className = 'notification';
+            notif.style.background = type === 'error' ? '#ff4757' : '#4caf50';
+            notif.textContent = message;
+            document.body.appendChild(notif);
+            setTimeout(() => notif.remove(), 3000);
+        }
+    </script>
 </body>
 </html>
