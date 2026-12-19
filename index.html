@@ -97,8 +97,9 @@
     </div>
 
     <script>
-        // URL для отправки данных в 1С (пока заглушка)
-        const API_URL = 'http://localhost:8080/hs/orderapi/neworder';
+        
+        const JSONBIN_URL = 'https://api.jsonbin.io/v3/b/6b26cb4326847e55ce64f959';
+        const API_KEY = '$2a$10$LuXh628/bq1TBgvGpEWo8emZVVwfQQLZd7Adh5k9dh8xG5LgHzYSK';
         
         document.getElementById('orderForm').addEventListener('submit', async function(e) {
             e.preventDefault();
@@ -108,36 +109,51 @@
             const resultDiv = document.getElementById('result');
             const submitBtn = document.getElementById('submitBtn');
             
-            // Показываем статус загрузки
             resultDiv.style.display = 'block';
             resultDiv.className = 'loading';
             resultDiv.textContent = '⏳ Отправка заказа...';
             submitBtn.disabled = true;
             
             try {
-                const response = await fetch(API_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ 
-                        ClientName: clientName, 
-                        Comment: comment 
-                    })
+                // 1. Получаем текущие заказы
+                const getResponse = await fetch(`${JSONBIN_URL}/latest`, {
+                    headers: { 'X-Master-Key': API_KEY }
                 });
                 
-                const data = await response.json();
+                if (!getResponse.ok) throw new Error('Не удалось получить данные с сервера');
                 
-                if (response.ok) {
-                    resultDiv.className = 'success';
-                    resultDiv.innerHTML = `✅ Заказ успешно создан!<br>Номер: ${data.order_number}`;
-                    document.getElementById('orderForm').reset();
-                } else {
-                    resultDiv.className = 'error';
-                    resultDiv.textContent = `❌ Ошибка: ${data.message || 'Неизвестная ошибка'}`;
-                }
+                const getData = await getResponse.json();
+                const orders = getData.record.orders || [];
+                
+                // 2. Добавляем новый заказ
+                const newOrder = {
+                    ClientName: clientName,
+                    Comment: comment,
+                    date: new Date().toISOString(),
+                    processed: false
+                };
+                orders.push(newOrder);
+                
+                // 3. Сохраняем обратно
+                const putResponse = await fetch(JSONBIN_URL, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Master-Key': API_KEY
+                    },
+                    body: JSON.stringify({ orders: orders })
+                });
+                
+                if (!putResponse.ok) throw new Error('Не удалось сохранить заказ');
+                
+                resultDiv.className = 'success';
+                resultDiv.innerHTML = `✅ Заказ отправлен!<br>Мы свяжемся с вами в ближайшее время.`;
+                document.getElementById('orderForm').reset();
+                
             } catch (err) {
-                console.error('Ошибка отправки:', err);
+                console.error(err);
                 resultDiv.className = 'error';
-                resultDiv.textContent = '❌ Не удалось соединиться с сервером. Проверьте, запущена ли 1С.';
+                resultDiv.textContent = '❌ Ошибка отправки. Попробуйте позже.';
             } finally {
                 submitBtn.disabled = false;
             }
