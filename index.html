@@ -516,6 +516,20 @@
             }).join('');
             totalEl.textContent = `Итого: ${total.toLocaleString()} ₽`;
         }
+
+// Новая функция: изменение количества
+function changeQuantity(productId, delta) {
+    const item = cart.find(i => i.id === productId);
+    if (!item) return;
+    item.quantity += delta;
+    if (item.quantity <= 0) {
+        removeFromCart(productId);
+        return;
+    }
+    saveCart();
+    updateCartCount();
+    renderCart();
+}
         
         // Новая функция: изменение количества
         function changeQuantity(productId, delta) {
