@@ -24,8 +24,46 @@
             position: sticky;
             top: 0;
             z-index: 100;
+            flex-wrap: wrap;
+            gap: 15px;
         }
         .logo { font-size: 24px; font-weight: bold; }
+        .header-center { flex: 1; max-width: 500px; margin: 0 20px; }
+        .search-box {
+            position: relative;
+            width: 100%;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 10px 40px 10px 15px;
+            border: none;
+            border-radius: 25px;
+            font-size: 14px;
+            background: rgba(255,255,255,0.9);
+            color: #333;
+        }
+        .search-box input:focus { outline: none; background: white; }
+        .search-box .search-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            pointer-events: none;
+        }
+        .search-box .clear-search {
+            position: absolute;
+            right: 40px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #999;
+            cursor: pointer;
+            font-size: 18px;
+            display: none;
+        }
+        .search-box .clear-search:hover { color: #333; }
         .header-actions { display: flex; gap: 20px; align-items: center; }
         .cart-btn, .login-btn {
             background: rgba(255,255,255,0.2);
@@ -278,12 +316,38 @@
             margin-right: 5px;
         }
         .edit-btn:hover { background: #e69500; }
+        
+        /* ПОИСК В АДМИНКЕ */
+        .admin-search {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        .admin-search:focus { outline: none; border-color: #667eea; }
+        
+        .no-results {
+            text-align: center;
+            color: #999;
+            padding: 40px;
+            font-size: 16px;
+            grid-column: 1 / -1;
+        }
     </style>
 </head>
 <body>
     <!-- ШАПКА -->
     <header>
         <div class="logo">🛍️ МойМагазин</div>
+        <div class="header-center">
+            <div class="search-box">
+                <input type="text" id="global-search" placeholder="🔍 Поиск товаров по названию или артикулу...">
+                <button class="clear-search" id="clear-search" onclick="clearSearch()">✕</button>
+                <span class="search-icon"></span>
+            </div>
+        </div>
         <div class="header-actions">
             <button class="cart-btn" onclick="openCart()">🛒 Корзина (<span id="cart-count">0</span>)</button>
             <div id="auth-section">
@@ -380,8 +444,9 @@
                 <button class="cancel-btn" id="cancel-btn" onclick="cancelEdit()">❌ Отмена</button>
             </div>
             
-            <!-- Список товаров -->
+            <!-- Список товаров с поиском -->
             <h3 style="margin-bottom: 15px;">Существующие товары</h3>
+            <input type="text" class="admin-search" id="admin-product-search" placeholder="🔍 Поиск по названию или артикулу...">
             <div id="admin-products-list"></div>
         </div>
     </div>
@@ -397,6 +462,7 @@
         let products = [];
         let categories = [];
         let currentFilter = 'Все';
+        let currentSearch = '';
         let cart = JSON.parse(localStorage.getItem('cart')) || [];
         let currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
 
@@ -405,6 +471,18 @@
             loadData();
             updateCartCount();
             updateAuthUI();
+            
+            // Обработчик глобального поиска
+            document.getElementById('global-search').addEventListener('input', function(e) {
+                currentSearch = e.target.value.trim().toLowerCase();
+                document.getElementById('clear-search').style.display = currentSearch ? 'block' : 'none';
+                renderProducts();
+            });
+            
+            // Обработчик поиска в админке
+            document.getElementById('admin-product-search').addEventListener('input', function() {
+                renderAdminProducts();
+            });
         });
 
         // === ЗАГРУЗКА ДАННЫХ ===
@@ -441,12 +519,30 @@
             renderProducts();
         }
 
+        function clearSearch() {
+            document.getElementById('global-search').value = '';
+            currentSearch = '';
+            document.getElementById('clear-search').style.display = 'none';
+            renderProducts();
+        }
+
         function renderProducts() {
             const grid = document.getElementById('products-grid');
-            const filtered = currentFilter === 'Все' ? products : products.filter(p => p.category === currentFilter);
+            
+            // Фильтрация по категории
+            let filtered = currentFilter === 'Все' ? products : products.filter(p => p.category === currentFilter);
+            
+            // Фильтрация по поиску
+            if (currentSearch) {
+                filtered = filtered.filter(p => 
+                    p.name.toLowerCase().includes(currentSearch) || 
+                    (p.sku && p.sku.toLowerCase().includes(currentSearch)) ||
+                    (p.description && p.description.toLowerCase().includes(currentSearch))
+                );
+            }
             
             if (filtered.length === 0) {
-                grid.innerHTML = '<p style="text-align:center; grid-column: 1/-1;">Товары не найдены</p>';
+                grid.innerHTML = '<p class="no-results">😔 Товары не найдены. Попробуйте изменить запрос.</p>';
                 return;
             }
             
@@ -609,6 +705,7 @@
         // === АДМИНКА: КАТЕГОРИИ ===
         function openAdmin() {
             if (!currentUser || currentUser.role !== 'manager') { showNotification('❌ Доступ запрещён', 'error'); return; }
+            document.getElementById('admin-product-search').value = ''; // Сброс поиска
             renderAdminProducts();
             renderAdminCategories();
             cancelEdit();
@@ -657,11 +754,25 @@
             showNotification('🗑️ Категория удалена');
         }
 
-        // === АДМИНКА: ТОВАРЫ ===
+        // === АДМИНКА: ТОВАРЫ С ПОИСКОМ ===
         function renderAdminProducts() {
             const container = document.getElementById('admin-products-list');
-            if (products.length === 0) { container.innerHTML = '<p style="color:#999;">Нет товаров</p>'; return; }
-            container.innerHTML = products.map(p => `
+            const searchText = document.getElementById('admin-product-search').value.trim().toLowerCase();
+            
+            let filtered = products;
+            if (searchText) {
+                filtered = products.filter(p => 
+                    p.name.toLowerCase().includes(searchText) || 
+                    (p.sku && p.sku.toLowerCase().includes(searchText))
+                );
+            }
+            
+            if (filtered.length === 0) {
+                container.innerHTML = '<p style="color:#999; text-align:center; padding: 20px;">Товары не найдены</p>';
+                return;
+            }
+            
+            container.innerHTML = filtered.map(p => `
                 <div class="admin-list-item">
                     <div>
                         <strong>${p.name}</strong> (${p.sku || 'без артикула'})<br>
