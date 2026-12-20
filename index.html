@@ -40,9 +40,35 @@
         .cart-btn:hover, .login-btn:hover { background: rgba(255,255,255,0.3); }
         .user-info { display: flex; gap: 10px; align-items: center; }
         
+        /* ФИЛЬТР КАТЕГОРИЙ */
+        .filter-bar {
+            max-width: 1200px;
+            margin: 30px auto 10px;
+            padding: 0 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .filter-btn {
+            background: white;
+            border: 2px solid #e0e0e0;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        .filter-btn:hover { border-color: #667eea; color: #667eea; }
+        .filter-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
         /* КАТАЛОГ */
-        .container { max-width: 1200px; margin: 40px auto; padding: 0 20px; }
-        h1 { text-align: center; color: #333; margin-bottom: 40px; font-size: 32px; }
+        .container { max-width: 1200px; margin: 20px auto 40px; padding: 0 20px; }
+        h1 { text-align: center; color: #333; margin-bottom: 30px; font-size: 32px; }
         .products-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -54,6 +80,7 @@
             overflow: hidden;
             box-shadow: 0 10px 30px rgba(0,0,0,0.1);
             transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
         }
         .product-card:hover {
             transform: translateY(-5px);
@@ -65,8 +92,22 @@
             object-fit: cover;
         }
         .product-info { padding: 20px; }
-        .product-name { font-size: 18px; font-weight: 600; color: #333; margin-bottom: 10px; }
+        .product-name { font-size: 18px; font-weight: 600; color: #333; margin-bottom: 5px; }
+        .product-sku { font-size: 12px; color: #999; margin-bottom: 10px; }
         .product-description { color: #666; font-size: 14px; margin-bottom: 15px; min-height: 40px; }
+        
+        /* БЕЙДЖИ */
+        .badges { display: flex; gap: 8px; margin-bottom: 15px; flex-wrap: wrap; }
+        .badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .badge-hit { background: #ff4757; color: white; }
+        .badge-category { background: #e0e0e0; color: #555; }
+        
         .product-footer { display: flex; justify-content: space-between; align-items: center; }
         .product-price { font-size: 22px; font-weight: bold; color: #667eea; }
         .add-to-cart {
@@ -97,9 +138,9 @@
             background: white;
             border-radius: 16px;
             padding: 40px;
-            max-width: 500px;
+            max-width: 600px;
             width: 90%;
-            max-height: 80vh;
+            max-height: 90vh;
             overflow-y: auto;
             position: relative;
         }
@@ -133,16 +174,6 @@
             cursor: pointer;
         }
         .remove-btn:hover { background: #e8414f; }
-        .edit-btn {
-            background: #ffa502;
-            color: white;
-            border: none;
-            padding: 5px 10px;
-            border-radius: 5px;
-            cursor: pointer;
-            margin-right: 5px;
-        }
-        .edit-btn:hover { background: #e69500; }
         .cart-total {
             margin-top: 20px;
             padding-top: 20px;
@@ -162,10 +193,9 @@
             font-size: 18px;
             cursor: pointer;
         }
-        .checkout-btn:hover { opacity: 0.9; }
         
         /* ФОРМЫ */
-        input, textarea {
+        input, textarea, select {
             width: 100%;
             padding: 12px;
             border: 2px solid #e0e0e0;
@@ -174,7 +204,7 @@
             margin-bottom: 15px;
             font-family: inherit;
         }
-        input:focus, textarea:focus { outline: none; border-color: #667eea; }
+        input:focus, textarea:focus, select:focus { outline: none; border-color: #667eea; }
         .form-btn {
             width: 100%;
             padding: 14px;
@@ -199,7 +229,6 @@
             margin-bottom: 10px;
             display: none;
         }
-        .cancel-btn:hover { background: #8e9ba8; }
         .switch-form { text-align: center; color: #667eea; cursor: pointer; margin-top: 10px; }
         .switch-form:hover { text-decoration: underline; }
         
@@ -220,17 +249,35 @@
             from { transform: translateX(400px); }
             to { transform: translateX(0); }
         }
-        
         .empty-cart { text-align: center; color: #999; padding: 40px 0; }
         
         /* АДМИНКА */
-        .admin-form {
+        .admin-section {
             background: #f5f7fa;
             padding: 20px;
             border-radius: 8px;
             margin-bottom: 20px;
         }
-        .admin-form h3 { margin-bottom: 15px; }
+        .admin-section h3 { margin-bottom: 15px; font-size: 18px; }
+        .admin-list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+        .edit-btn {
+            background: #ffa502;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+        .edit-btn:hover { background: #e69500; }
     </style>
 </head>
 <body>
@@ -244,6 +291,11 @@
             </div>
         </div>
     </header>
+
+    <!-- ФИЛЬТР КАТЕГОРИЙ -->
+    <div class="filter-bar" id="category-filter">
+        <button class="filter-btn active" onclick="filterProducts('Все')">Все</button>
+    </div>
 
     <!-- КАТАЛОГ -->
     <div class="container">
@@ -268,8 +320,6 @@
     <div class="modal" id="auth-modal">
         <div class="modal-content">
             <span class="close-btn" onclick="closeAuth()">&times;</span>
-            
-            <!-- Форма входа -->
             <div id="login-form">
                 <h2>Вход в аккаунт</h2>
                 <input type="text" id="login-username" placeholder="Логин">
@@ -277,8 +327,6 @@
                 <button class="form-btn" onclick="login()">Войти</button>
                 <p class="switch-form" onclick="showRegister()">Нет аккаунта? Зарегистрироваться</p>
             </div>
-            
-            <!-- Форма регистрации -->
             <div id="register-form" style="display:none;">
                 <h2>Регистрация</h2>
                 <input type="text" id="reg-username" placeholder="Логин">
@@ -294,16 +342,40 @@
     <div class="modal" id="admin-modal">
         <div class="modal-content" style="max-width: 700px;">
             <span class="close-btn" onclick="closeAdmin()">&times;</span>
-            <h2>⚙️ Управление товарами</h2>
+            <h2>⚙️ Управление магазином</h2>
             
+            <!-- Управление категориями -->
+            <div class="admin-section">
+                <h3>📂 Категории товаров</h3>
+                <div style="display:flex; gap:10px; margin-bottom:15px;">
+                    <input type="text" id="new-category-name" placeholder="Название новой категории" style="margin-bottom:0;">
+                    <button class="form-btn" style="width:auto; margin-bottom:0;" onclick="addCategory()">Добавить</button>
+                </div>
+                <div id="admin-categories-list"></div>
+            </div>
+
             <!-- Форма добавления/редактирования товара -->
-            <div class="admin-form">
+            <div class="admin-section">
                 <h3 id="form-title">Добавить новый товар</h3>
                 <input type="hidden" id="editing-product-id">
-                <input type="text" id="new-product-name" placeholder="Название товара">
-                <input type="number" id="new-product-price" placeholder="Цена">
-                <textarea id="new-product-desc" placeholder="Описание" rows="3"></textarea>
+                <input type="text" id="new-product-name" placeholder="Наименование товара">
+                <input type="text" id="new-product-sku" placeholder="Артикул (например, NB-001)">
+                <div style="display:flex; gap:10px;">
+                    <input type="number" id="new-product-price" placeholder="Цена" style="flex:1;">
+                    <select id="new-product-status" style="flex:1;">
+                        <option value="Обычный">Обычный</option>
+                        <option value="Хит">Хит</option>
+                        <option value="Средний">Средний</option>
+                        <option value="Низкий">Низкий</option>
+                    </select>
+                </div>
+                <select id="new-product-category">
+                    <option value="">-- Выберите категорию --</option>
+                </select>
+                <input type="text" id="new-product-seasonality" placeholder="Сезонность (например, Всесезонный, Летний, Зимний)">
+                <textarea id="new-product-desc" placeholder="Описание товара" rows="3"></textarea>
                 <input type="text" id="new-product-image" placeholder="URL картинки (необязательно)">
+                
                 <button class="form-btn" id="save-btn" onclick="saveProduct()">➕ Добавить товар</button>
                 <button class="cancel-btn" id="cancel-btn" onclick="cancelEdit()">❌ Отмена</button>
             </div>
@@ -323,65 +395,95 @@
 
         // === СОСТОЯНИЕ ===
         let products = [];
+        let categories = [];
+        let currentFilter = 'Все';
         let cart = JSON.parse(localStorage.getItem('cart')) || [];
         let currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
 
         // === ИНИЦИАЛИЗАЦИЯ ===
         document.addEventListener('DOMContentLoaded', () => {
-            loadProducts();
+            loadData();
             updateCartCount();
             updateAuthUI();
         });
 
-        // === ЗАГРУЗКА ТОВАРОВ ===
-        async function loadProducts() {
+        // === ЗАГРУЗКА ДАННЫХ ===
+        async function loadData() {
             try {
                 const response = await fetch(`${BASE_URL}/${PRODUCTS_BIN_ID}/latest`, {
                     headers: { 'X-Master-Key': API_KEY }
                 });
                 const data = await response.json();
                 products = data.record.products || [];
+                categories = data.record.categories || [];
+                renderCategories();
                 renderProducts();
             } catch (err) {
                 document.getElementById('products-grid').innerHTML = 
-                    '<p style="text-align:center; color:red; grid-column: 1/-1;">Ошибка загрузки товаров</p>';
+                    '<p style="text-align:center; color:red; grid-column: 1/-1;">Ошибка загрузки</p>';
             }
+        }
+
+        // === КАТЕГОРИИ И ФИЛЬТР ===
+        function renderCategories() {
+            const filterBar = document.getElementById('category-filter');
+            filterBar.innerHTML = '<button class="filter-btn ' + (currentFilter === 'Все' ? 'active' : '') + '" onclick="filterProducts(\'Все\')">Все</button>';
+            categories.forEach(cat => {
+                filterBar.innerHTML += `<button class="filter-btn ${currentFilter === cat ? 'active' : ''}" onclick="filterProducts('${cat}')">${cat}</button>`;
+            });
+            updateCategorySelect();
+            renderAdminCategories();
+        }
+
+        function filterProducts(category) {
+            currentFilter = category;
+            renderCategories();
+            renderProducts();
         }
 
         function renderProducts() {
             const grid = document.getElementById('products-grid');
-            if (products.length === 0) {
+            const filtered = currentFilter === 'Все' ? products : products.filter(p => p.category === currentFilter);
+            
+            if (filtered.length === 0) {
                 grid.innerHTML = '<p style="text-align:center; grid-column: 1/-1;">Товары не найдены</p>';
                 return;
             }
             
-            grid.innerHTML = products.map(p => `
+            grid.innerHTML = filtered.map(p => {
+                let badgeHtml = '';
+                if (p.status === 'Хит') badgeHtml += '<span class="badge badge-hit">🔥 Хит</span>';
+                if (p.category) badgeHtml += `<span class="badge badge-category">${p.category}</span>`;
+                
+                let seasonHtml = '';
+                if (p.seasonality === 'Зимний') seasonHtml = '❄️ ';
+                else if (p.seasonality === 'Летний') seasonHtml = '☀️ ';
+                else if (p.seasonality === 'Всесезонный') seasonHtml = '🔄 ';
+                
+                return `
                 <div class="product-card">
-                    <img src="${p.image}" alt="${p.name}" class="product-image" onerror="this.src='https://via.placeholder.com/400x200?text=Нет+фото'">
+                    <img src="${p.image || 'https://via.placeholder.com/400x200?text=Нет+фото'}" alt="${p.name}" class="product-image" onerror="this.src='https://via.placeholder.com/400x200?text=Нет+фото'">
                     <div class="product-info">
-                        <div class="product-name">${p.name}</div>
-                        <div class="product-description">${p.description}</div>
+                        <div class="product-name">${seasonHtml}${p.name}</div>
+                        <div class="product-sku">Артикул: ${p.sku || '—'}</div>
+                        <div class="badges">${badgeHtml}</div>
+                        <div class="product-description">${p.description || ''}</div>
                         <div class="product-footer">
                             <div class="product-price">${p.price.toLocaleString()} ₽</div>
                             <button class="add-to-cart" onclick="addToCart(${p.id})">В корзину</button>
                         </div>
                     </div>
                 </div>
-            `).join('');
+            `}).join('');
         }
 
         // === КОРЗИНА ===
         function addToCart(productId) {
             const product = products.find(p => p.id === productId);
             if (!product) return;
-            
             const existing = cart.find(item => item.id === productId);
-            if (existing) {
-                existing.quantity++;
-            } else {
-                cart.push({ ...product, quantity: 1 });
-            }
-            
+            if (existing) existing.quantity++;
+            else cart.push({ ...product, quantity: 1 });
             saveCart();
             updateCartCount();
             showNotification(`✅ "${product.name}" добавлен в корзину`);
@@ -394,34 +496,23 @@
             renderCart();
         }
 
-        function saveCart() {
-            localStorage.setItem('cart', JSON.stringify(cart));
-        }
-
+        function saveCart() { localStorage.setItem('cart', JSON.stringify(cart)); }
         function updateCartCount() {
             const count = cart.reduce((sum, item) => sum + item.quantity, 0);
             document.getElementById('cart-count').textContent = count;
         }
 
-        function openCart() {
-            renderCart();
-            document.getElementById('cart-modal').classList.add('active');
-        }
-
-        function closeCart() {
-            document.getElementById('cart-modal').classList.remove('active');
-        }
+        function openCart() { renderCart(); document.getElementById('cart-modal').classList.add('active'); }
+        function closeCart() { document.getElementById('cart-modal').classList.remove('active'); }
 
         function renderCart() {
             const container = document.getElementById('cart-items');
             const totalEl = document.getElementById('cart-total');
-            
             if (cart.length === 0) {
                 container.innerHTML = '<div class="empty-cart">Корзина пуста</div>';
                 totalEl.textContent = 'Итого: 0 ₽';
                 return;
             }
-            
             let total = 0;
             container.innerHTML = cart.map(item => {
                 const itemTotal = item.price * item.quantity;
@@ -437,186 +528,148 @@
                     </div>
                 `;
             }).join('');
-            
             totalEl.textContent = `Итого: ${total.toLocaleString()} ₽`;
         }
 
         // === ОФОРМЛЕНИЕ ЗАКАЗА ===
         async function checkout() {
-            if (cart.length === 0) {
-                showNotification('❌ Корзина пуста', 'error');
-                return;
-            }
-            
-            if (!currentUser) {
-                closeCart();
-                openLogin();
-                showNotification('⚠️ Сначала войдите в аккаунт');
-                return;
-            }
+            if (cart.length === 0) { showNotification('❌ Корзина пуста', 'error'); return; }
+            if (!currentUser) { closeCart(); openLogin(); showNotification('⚠️ Сначала войдите в аккаунт'); return; }
             
             try {
-                const getResponse = await fetch(`${BASE_URL}/${ORDERS_BIN_ID}/latest`, {
-                    headers: { 'X-Master-Key': API_KEY }
-                });
+                const getResponse = await fetch(`${BASE_URL}/${ORDERS_BIN_ID}/latest`, { headers: { 'X-Master-Key': API_KEY } });
                 const getData = await getResponse.json();
                 const orders = getData.record.orders || [];
                 
                 const newOrder = {
                     ClientName: currentUser.name,
                     Username: currentUser.username,
-                    Items: cart.map(item => ({
-                        name: item.name,
-                        quantity: item.quantity,
-                        price: item.price
-                    })),
+                    Items: cart.map(item => ({ name: item.name, sku: item.sku, quantity: item.quantity, price: item.price })),
                     Total: cart.reduce((sum, item) => sum + item.price * item.quantity, 0),
                     date: new Date().toISOString(),
                     processed: false
                 };
-                
                 orders.push(newOrder);
                 
-                const putResponse = await fetch(`${BASE_URL}/${ORDERS_BIN_ID}`, {
+                await fetch(`${BASE_URL}/${ORDERS_BIN_ID}`, {
                     method: 'PUT',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-Master-Key': API_KEY
-                    },
+                    headers: { 'Content-Type': 'application/json', 'X-Master-Key': API_KEY },
                     body: JSON.stringify({ orders: orders })
                 });
                 
-                if (!putResponse.ok) throw new Error('Ошибка сохранения');
-                
-                cart = [];
-                saveCart();
-                updateCartCount();
-                closeCart();
-                
+                cart = []; saveCart(); updateCartCount(); closeCart();
                 showNotification('✅ Заказ оформлен! Менеджер скоро свяжется с вами.');
-                
-            } catch (err) {
-                showNotification('❌ Ошибка оформления заказа', 'error');
-            }
+            } catch (err) { showNotification('❌ Ошибка оформления заказа', 'error'); }
         }
 
         // === АВТОРИЗАЦИЯ ===
-        function openLogin() {
-            document.getElementById('auth-modal').classList.add('active');
-            showLogin();
-        }
-
-        function closeAuth() {
-            document.getElementById('auth-modal').classList.remove('active');
-        }
-
-        function showLogin() {
-            document.getElementById('login-form').style.display = 'block';
-            document.getElementById('register-form').style.display = 'none';
-        }
-
-        function showRegister() {
-            document.getElementById('login-form').style.display = 'none';
-            document.getElementById('register-form').style.display = 'block';
-        }
+        function openLogin() { document.getElementById('auth-modal').classList.add('active'); showLogin(); }
+        function closeAuth() { document.getElementById('auth-modal').classList.remove('active'); }
+        function showLogin() { document.getElementById('login-form').style.display = 'block'; document.getElementById('register-form').style.display = 'none'; }
+        function showRegister() { document.getElementById('login-form').style.display = 'none'; document.getElementById('register-form').style.display = 'block'; }
 
         async function login() {
             const username = document.getElementById('login-username').value.trim();
             const password = document.getElementById('login-password').value;
-            
-            if (!username || !password) {
-                showNotification('❌ Заполните все поля', 'error');
-                return;
-            }
-            
-            // Тестовый менеджер
+            if (!username || !password) { showNotification('❌ Заполните все поля', 'error'); return; }
             if (username === 'manager' && password === 'admin123') {
                 currentUser = { username: 'manager', name: 'Менеджер', role: 'manager' };
                 localStorage.setItem('currentUser', JSON.stringify(currentUser));
-                updateAuthUI();
-                closeAuth();
+                updateAuthUI(); closeAuth();
                 showNotification('✅ Добро пожаловать, Менеджер!');
-            } else {
-                showNotification('❌ Неверный логин или пароль', 'error');
-            }
+            } else { showNotification('❌ Неверный логин или пароль', 'error'); }
         }
 
         async function register() {
             const username = document.getElementById('reg-username').value.trim();
             const name = document.getElementById('reg-name').value.trim();
             const password = document.getElementById('reg-password').value;
-            
-            if (!username || !name || !password) {
-                showNotification('❌ Заполните все поля', 'error');
-                return;
-            }
-            
+            if (!username || !name || !password) { showNotification('❌ Заполните все поля', 'error'); return; }
             currentUser = { username, name, role: 'client' };
             localStorage.setItem('currentUser', JSON.stringify(currentUser));
-            updateAuthUI();
-            closeAuth();
+            updateAuthUI(); closeAuth();
             showNotification('✅ Регистрация успешна!');
         }
 
         function updateAuthUI() {
             const section = document.getElementById('auth-section');
             if (currentUser) {
-                let adminBtn = '';
-                if (currentUser.role === 'manager') {
-                    adminBtn = '<button class="login-btn" onclick="openAdmin()" style="background: rgba(255,193,7,0.3);">⚙️ Админка</button>';
-                }
-                
-                section.innerHTML = `
-                    <div class="user-info">
-                        ${adminBtn}
-                        <span>👤 ${currentUser.name}</span>
-                        <button class="login-btn" onclick="logout()">Выйти</button>
-                    </div>
-                `;
+                let adminBtn = currentUser.role === 'manager' ? '<button class="login-btn" onclick="openAdmin()" style="background: rgba(255,193,7,0.3);">⚙️ Админка</button>' : '';
+                section.innerHTML = `<div class="user-info">${adminBtn}<span>👤 ${currentUser.name}</span><button class="login-btn" onclick="logout()">Выйти</button></div>`;
             } else {
                 section.innerHTML = '<button class="login-btn" onclick="openLogin()">Войти</button>';
             }
         }
 
         function logout() {
-            currentUser = null;
-            localStorage.removeItem('currentUser');
-            updateAuthUI();
+            currentUser = null; localStorage.removeItem('currentUser'); updateAuthUI();
             showNotification('👋 Вы вышли из аккаунта');
         }
 
-        // === АДМИНКА ===
+        // === АДМИНКА: КАТЕГОРИИ ===
         function openAdmin() {
-            if (!currentUser || currentUser.role !== 'manager') {
-                showNotification('❌ Доступ запрещён', 'error');
-                return;
-            }
+            if (!currentUser || currentUser.role !== 'manager') { showNotification('❌ Доступ запрещён', 'error'); return; }
             renderAdminProducts();
+            renderAdminCategories();
             cancelEdit();
             document.getElementById('admin-modal').classList.add('active');
         }
+        function closeAdmin() { document.getElementById('admin-modal').classList.remove('active'); }
 
-        function closeAdmin() {
-            document.getElementById('admin-modal').classList.remove('active');
+        function renderAdminCategories() {
+            const container = document.getElementById('admin-categories-list');
+            if (categories.length === 0) { container.innerHTML = '<p style="color:#999;">Нет категорий</p>'; return; }
+            container.innerHTML = categories.map((cat, index) => `
+                <div class="admin-list-item">
+                    <span>📁 ${cat}</span>
+                    <button class="remove-btn" onclick="deleteCategory(${index})">🗑️</button>
+                </div>
+            `).join('');
         }
 
+        function updateCategorySelect() {
+            const select = document.getElementById('new-product-category');
+            const currentVal = select.value;
+            select.innerHTML = '<option value="">-- Выберите категорию --</option>';
+            categories.forEach(cat => {
+                select.innerHTML += `<option value="${cat}" ${cat === currentVal ? 'selected' : ''}>${cat}</option>`;
+            });
+        }
+
+        async function addCategory() {
+            const name = document.getElementById('new-category-name').value.trim();
+            if (!name) { showNotification('❌ Введите название категории', 'error'); return; }
+            if (categories.includes(name)) { showNotification('⚠️ Такая категория уже есть', 'error'); return; }
+            
+            categories.push(name);
+            await saveDataToBin();
+            document.getElementById('new-category-name').value = '';
+            renderCategories();
+            showNotification('✅ Категория добавлена!');
+        }
+
+        async function deleteCategory(index) {
+            if (!confirm('Удалить категорию? Товары этой категории останутся без категории.')) return;
+            categories.splice(index, 1);
+            await saveDataToBin();
+            renderCategories();
+            renderProducts();
+            showNotification('🗑️ Категория удалена');
+        }
+
+        // === АДМИНКА: ТОВАРЫ ===
         function renderAdminProducts() {
             const container = document.getElementById('admin-products-list');
-            if (products.length === 0) {
-                container.innerHTML = '<p style="text-align:center; color:#999;">Нет товаров</p>';
-                return;
-            }
-            
+            if (products.length === 0) { container.innerHTML = '<p style="color:#999;">Нет товаров</p>'; return; }
             container.innerHTML = products.map(p => `
-                <div class="cart-item">
-                    <div class="cart-item-info">
-                        <div class="cart-item-name">${p.name}</div>
-                        <div style="color:#667eea; font-weight:bold;">${p.price.toLocaleString()} ₽</div>
-                        <div style="font-size:12px; color:#999; margin-top:5px;">${p.description.substring(0, 60)}${p.description.length > 60 ? '...' : ''}</div>
+                <div class="admin-list-item">
+                    <div>
+                        <strong>${p.name}</strong> (${p.sku || 'без артикула'})<br>
+                        <small style="color:#667eea;">${p.price.toLocaleString()} ₽ | ${p.category || 'Без категории'} | ${p.status || 'Обычный'}</small>
                     </div>
                     <div>
-                        <button class="edit-btn" onclick="editProduct(${p.id})">✏️ Редактировать</button>
-                        <button class="remove-btn" onclick="deleteProduct(${p.id})">🗑️ Удалить</button>
+                        <button class="edit-btn" onclick="editProduct(${p.id})">✏️</button>
+                        <button class="remove-btn" onclick="deleteProduct(${p.id})">🗑️</button>
                     </div>
                 </div>
             `).join('');
@@ -625,79 +678,61 @@
         async function saveProduct() {
             const id = document.getElementById('editing-product-id').value;
             const name = document.getElementById('new-product-name').value.trim();
+            const sku = document.getElementById('new-product-sku').value.trim();
             const price = parseInt(document.getElementById('new-product-price').value);
+            const status = document.getElementById('new-product-status').value;
+            const category = document.getElementById('new-product-category').value;
+            const seasonality = document.getElementById('new-product-seasonality').value.trim();
             const description = document.getElementById('new-product-desc').value.trim();
-            const image = document.getElementById('new-product-image').value.trim() || 'https://via.placeholder.com/400x200?text=Нет+фото';
+            const image = document.getElementById('new-product-image').value.trim();
             
-            if (!name || !price || !description) {
-                showNotification('❌ Заполните название, цену и описание', 'error');
-                return;
-            }
+            if (!name || !price) { showNotification('❌ Заполните название и цену', 'error'); return; }
             
             try {
                 if (id) {
-                    // РЕДАКТИРОВАНИЕ
                     const index = products.findIndex(p => p.id == id);
-                    if (index === -1) throw new Error('Товар не найден');
-                    products[index] = { ...products[index], name, price, description, image };
+                    products[index] = { ...products[index], name, sku, price, status, category, seasonality, description, image };
                     showNotification('✅ Товар обновлён!');
                 } else {
-                    // ДОБАВЛЕНИЕ
-                    const newProduct = {
-                        id: Date.now(),
-                        name,
-                        price,
-                        description,
-                        image
-                    };
-                    products.push(newProduct);
+                    products.push({ id: Date.now(), name, sku, price, status, category, seasonality, description, image });
                     showNotification('✅ Товар добавлен!');
                 }
-                
-                const response = await fetch(`${BASE_URL}/${PRODUCTS_BIN_ID}`, {
-                    method: 'PUT',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-Master-Key': API_KEY
-                    },
-                    body: JSON.stringify({ products: products })
-                });
-                
-                if (!response.ok) throw new Error('Ошибка сохранения');
-                
+                await saveDataToBin();
                 renderProducts();
                 renderAdminProducts();
                 cancelEdit();
-                
-            } catch (err) {
-                showNotification('❌ Ошибка сохранения товара', 'error');
-            }
+            } catch (err) { showNotification('❌ Ошибка сохранения', 'error'); }
         }
 
         function editProduct(productId) {
-            const product = products.find(p => p.id === productId);
-            if (!product) return;
-            
-            document.getElementById('editing-product-id').value = product.id;
-            document.getElementById('new-product-name').value = product.name;
-            document.getElementById('new-product-price').value = product.price;
-            document.getElementById('new-product-desc').value = product.description;
-            document.getElementById('new-product-image').value = product.image;
+            const p = products.find(prod => prod.id === productId);
+            if (!p) return;
+            document.getElementById('editing-product-id').value = p.id;
+            document.getElementById('new-product-name').value = p.name;
+            document.getElementById('new-product-sku').value = p.sku || '';
+            document.getElementById('new-product-price').value = p.price;
+            document.getElementById('new-product-status').value = p.status || 'Обычный';
+            document.getElementById('new-product-category').value = p.category || '';
+            document.getElementById('new-product-seasonality').value = p.seasonality || '';
+            document.getElementById('new-product-desc').value = p.description || '';
+            document.getElementById('new-product-image').value = p.image || '';
             
             document.getElementById('form-title').textContent = '✏️ Редактировать товар';
             document.getElementById('save-btn').textContent = '💾 Сохранить изменения';
             document.getElementById('cancel-btn').style.display = 'block';
-            
             document.getElementById('form-title').scrollIntoView({ behavior: 'smooth' });
         }
 
         function cancelEdit() {
             document.getElementById('editing-product-id').value = '';
             document.getElementById('new-product-name').value = '';
+            document.getElementById('new-product-sku').value = '';
             document.getElementById('new-product-price').value = '';
+            document.getElementById('new-product-status').value = 'Обычный';
+            document.getElementById('new-product-category').value = '';
+            document.getElementById('new-product-seasonality').value = '';
             document.getElementById('new-product-desc').value = '';
             document.getElementById('new-product-image').value = '';
-            
             document.getElementById('form-title').textContent = 'Добавить новый товар';
             document.getElementById('save-btn').textContent = '➕ Добавить товар';
             document.getElementById('cancel-btn').style.display = 'none';
@@ -705,28 +740,20 @@
 
         async function deleteProduct(productId) {
             if (!confirm('Удалить этот товар?')) return;
-            
-            try {
-                products = products.filter(p => p.id !== productId);
-                
-                const response = await fetch(`${BASE_URL}/${PRODUCTS_BIN_ID}`, {
-                    method: 'PUT',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-Master-Key': API_KEY
-                    },
-                    body: JSON.stringify({ products: products })
-                });
-                
-                if (!response.ok) throw new Error('Ошибка удаления');
-                
-                renderProducts();
-                renderAdminProducts();
-                showNotification('🗑️ Товар удалён');
-                
-            } catch (err) {
-                showNotification('❌ Ошибка удаления товара', 'error');
-            }
+            products = products.filter(p => p.id !== productId);
+            await saveDataToBin();
+            renderProducts();
+            renderAdminProducts();
+            showNotification('🗑️ Товар удалён');
+        }
+
+        // === ОБЩЕЕ СОХРАНЕНИЕ В JSONBIN ===
+        async function saveDataToBin() {
+            await fetch(`${BASE_URL}/${PRODUCTS_BIN_ID}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json', 'X-Master-Key': API_KEY },
+                body: JSON.stringify({ products: products, categories: categories })
+            });
         }
 
         // === УВЕДОМЛЕНИЯ ===
