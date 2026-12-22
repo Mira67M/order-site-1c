@@ -218,7 +218,9 @@
         <div class="logo">🛍️ МойМагазин</div>
         <div class="header-center">
             <div class="search-box">
-                <input type="text" id="global-search" placeholder="🔍 Поиск товаров по названию или артикулу..." autocomplete="off">
+                <input type="text" id="global-search" placeholder="🔍 Поиск товаров по названию или артикулу..." 
+                       autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" 
+                       data-form-type="other">
                 <button class="clear-search" id="clear-search" onclick="clearSearch()">✕</button>
             </div>
         </div>
@@ -261,15 +263,15 @@
             <span class="close-btn" onclick="closeAuth()">&times;</span>
             <div id="login-form">
                 <h2>Вход в аккаунт</h2>
-                <input type="text" id="login-username" placeholder="Логин">
-                <input type="password" id="login-password" placeholder="Пароль">
+                <input type="text" id="login-username" placeholder="Логин" autocomplete="off">
+                <input type="password" id="login-password" placeholder="Пароль" autocomplete="new-password">
                 <button class="form-btn" onclick="login()">Войти</button>
                 <p class="switch-form" onclick="showRegister()">Нет аккаунта? Зарегистрироваться</p>
             </div>
             <div id="register-form" style="display:none;">
                 <h2>Регистрация</h2>
-                <input type="text" id="reg-username" placeholder="Логин">
-                <input type="password" id="reg-password" placeholder="Пароль">
+                <input type="text" id="reg-username" placeholder="Логин" autocomplete="off">
+                <input type="password" id="reg-password" placeholder="Пароль" autocomplete="new-password">
                 <input type="text" id="reg-name" placeholder="ФИО / Название организации">
                 <input type="tel" id="reg-phone" placeholder="Телефон (+7...)">
                 <input type="email" id="reg-email" placeholder="Email">
@@ -289,7 +291,7 @@
             <div class="admin-section">
                 <h3>📂 Категории товаров</h3>
                 <div style="display:flex; gap:10px; margin-bottom:15px;">
-                    <input type="text" id="new-category-name" placeholder="Название новой категории" style="margin-bottom:0;">
+                    <input type="text" id="new-category-name" placeholder="Название новой категории" style="margin-bottom:0;" autocomplete="off">
                     <button class="form-btn" style="width:auto; margin-bottom:0;" onclick="addCategory()">Добавить</button>
                 </div>
                 <div id="admin-categories-list"></div>
@@ -298,8 +300,8 @@
             <div class="admin-section">
                 <h3 id="form-title">Добавить новый товар</h3>
                 <input type="hidden" id="editing-product-id">
-                <input type="text" id="new-product-name" placeholder="Наименование товара">
-                <input type="text" id="new-product-sku" placeholder="Артикул (например, NB-001)">
+                <input type="text" id="new-product-name" placeholder="Наименование товара" autocomplete="off">
+                <input type="text" id="new-product-sku" placeholder="Артикул (например, NB-001)" autocomplete="off">
                 <div style="display:flex; gap:10px;">
                     <input type="number" id="new-product-price" placeholder="Цена" style="flex:1;">
                     <select id="new-product-status" style="flex:1;">
@@ -310,15 +312,15 @@
                     </select>
                 </div>
                 <select id="new-product-category"><option value="">-- Выберите категорию --</option></select>
-                <input type="text" id="new-product-seasonality" placeholder="Сезонность (например, Всесезонный, Летний, Зимний)">
+                <input type="text" id="new-product-seasonality" placeholder="Сезонность (например, Всесезонный, Летний, Зимний)" autocomplete="off">
                 <textarea id="new-product-desc" placeholder="Описание товара" rows="3"></textarea>
-                <input type="text" id="new-product-image" placeholder="URL картинки (необязательно)">
+                <input type="text" id="new-product-image" placeholder="URL картинки (необязательно)" autocomplete="off">
                 <button class="form-btn" id="save-btn" onclick="saveProduct()">➕ Добавить товар</button>
                 <button class="cancel-btn" id="cancel-btn" onclick="cancelEdit()">❌ Отмена</button>
             </div>
             
             <h3 style="margin-bottom: 15px;">Существующие товары</h3>
-            <input type="text" class="admin-search" id="admin-product-search" placeholder="🔍 Поиск по названию или артикулу...">
+            <input type="text" class="admin-search" id="admin-product-search" placeholder="🔍 Поиск по названию или артикулу..." autocomplete="off">
             <div id="admin-products-list"></div>
         </div>
     </div>
@@ -347,7 +349,12 @@
             updateCartCount();
             updateAuthUI();
             
-            document.getElementById('global-search').addEventListener('input', function(e) {
+            // Принудительно очищаем поиск при загрузке
+            const searchInput = document.getElementById('global-search');
+            searchInput.value = '';
+            currentSearch = '';
+            
+            searchInput.addEventListener('input', function(e) {
                 currentSearch = e.target.value.trim().toLowerCase();
                 document.getElementById('clear-search').style.display = currentSearch ? 'block' : 'none';
                 renderProducts();
@@ -518,21 +525,6 @@
             totalEl.textContent = `Итого: ${total.toLocaleString()} ₽`;
         }
 
-// Новая функция: изменение количества
-function changeQuantity(productId, delta) {
-    const item = cart.find(i => i.id === productId);
-    if (!item) return;
-    item.quantity += delta;
-    if (item.quantity <= 0) {
-        removeFromCart(productId);
-        return;
-    }
-    saveCart();
-    updateCartCount();
-    renderCart();
-}
-        
-        // Новая функция: изменение количества
         function changeQuantity(productId, delta) {
             const item = cart.find(i => i.id === productId);
             if (!item) return;
@@ -545,7 +537,7 @@ function changeQuantity(productId, delta) {
             updateCartCount();
             renderCart();
         }
-
+        
         // === ОФОРМЛЕНИЕ ЗАКАЗА ===
         async function checkout() {
             if (cart.length === 0) { showNotification('❌ Корзина пуста', 'error'); return; }
@@ -577,12 +569,19 @@ function changeQuantity(productId, delta) {
                 });
                 
                 cart = []; saveCart(); updateCartCount(); closeCart();
+                document.getElementById('order-comment').value = '';
                 showNotification('✅ Заказ оформлен! Менеджер скоро свяжется с вами.');
             } catch (err) { showNotification('❌ Ошибка оформления заказа', 'error'); }
         }
 
         // === АВТОРИЗАЦИЯ ===
-        function openLogin() { document.getElementById('auth-modal').classList.add('active'); showLogin(); }
+        function openLogin() { 
+            document.getElementById('auth-modal').classList.add('active'); 
+            showLogin(); 
+            // Очищаем поля при открытии
+            document.getElementById('login-username').value = '';
+            document.getElementById('login-password').value = '';
+        }
         function closeAuth() { document.getElementById('auth-modal').classList.remove('active'); }
         function showLogin() { document.getElementById('login-form').style.display = 'block'; document.getElementById('register-form').style.display = 'none'; }
         function showRegister() { document.getElementById('login-form').style.display = 'none'; document.getElementById('register-form').style.display = 'block'; }
@@ -590,10 +589,20 @@ function changeQuantity(productId, delta) {
         async function login() {
             const username = document.getElementById('login-username').value.trim();
             const password = document.getElementById('login-password').value;
-            if (!username || !password) { showNotification('❌ Заполните все поля', 'error'); return; }
+            
+            if (!username || !password) { 
+                alert('⚠️ Введите логин и пароль!'); 
+                return; 
+            }
+            
             if (users.length === 0) await loadUsers();
             const user = users.find(u => u.username === username && u.password === password);
-            if (!user) { showNotification('❌ Неверный логин или пароль', 'error'); return; }
+            
+            if (!user) { 
+                alert('❌ Введён неверный логин или пароль!\n\nПроверьте правильность ввода и попробуйте снова.'); 
+                return; 
+            }
+            
             currentUser = { username: user.username, name: user.name, role: user.role, phone: user.phone || '', email: user.email || '', inn: user.inn || '' };
             localStorage.setItem('currentUser', JSON.stringify(currentUser));
             updateAuthUI(); closeAuth();
