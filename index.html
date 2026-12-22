@@ -605,7 +605,8 @@
             
             currentUser = { username: user.username, name: user.name, role: user.role, phone: user.phone || '', email: user.email || '', inn: user.inn || '' };
             localStorage.setItem('currentUser', JSON.stringify(currentUser));
-            updateAuthUI(); closeAuth();
+            updateAuthUI(); 
+            closeAuth();
             showNotification(`✅ Добро пожаловать, ${user.name}!`);
         }
 
