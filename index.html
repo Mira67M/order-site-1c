@@ -456,7 +456,7 @@
                 
                 return `
                 <div class="product-card">
-                    <img src="${p.image || 'https://via.placeholder.com/400x200?text=Нет+фото'}" alt="${p.name}" class="product-image" onerror="this.src='https://via.placeholder.com/400x200?text=Нет+фото'">
+                    <img src="${p.image || 'https://via.placeholder.com/400x200?text=Нет+фото'}" alt="${p.name}" class="product-image" onerror="this.onerror=null;this.src='https://via.placeholder.com/400x200?text=Нет+фото';">
                     <div class="product-info">
                         <div class="product-name">${seasonHtml}${p.name}</div>
                         <div class="product-sku">Артикул: ${p.sku || '—'}</div>
@@ -578,7 +578,6 @@
         function openLogin() { 
             document.getElementById('auth-modal').classList.add('active'); 
             showLogin(); 
-            // Очищаем поля при открытии
             document.getElementById('login-username').value = '';
             document.getElementById('login-password').value = '';
         }
@@ -605,8 +604,7 @@
             
             currentUser = { username: user.username, name: user.name, role: user.role, phone: user.phone || '', email: user.email || '', inn: user.inn || '' };
             localStorage.setItem('currentUser', JSON.stringify(currentUser));
-            updateAuthUI(); 
-            closeAuth();
+            updateAuthUI(); closeAuth();
             showNotification(`✅ Добро пожаловать, ${user.name}!`);
         }
 
