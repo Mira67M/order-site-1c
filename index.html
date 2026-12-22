@@ -250,6 +250,7 @@
             <h2>🛒 Ваша корзина</h2>
             <div id="cart-items"></div>
             <div class="cart-total" id="cart-total">Итого: 0 ₽</div>
+            <textarea id="order-comment" placeholder="💬 Комментарий к заказу (например: 'Срочно, нужно до 25.12' или 'Позвонить за час до доставки')" style="width:100%; padding:12px; border:2px solid #e0e0e0; border-radius:8px; font-size:14px; margin-bottom:15px; font-family:inherit; resize:vertical; min-height:60px;"></textarea>
             <button class="checkout-btn" onclick="checkout()">Оформить заказ</button>
         </div>
     </div>
@@ -561,6 +562,7 @@ function changeQuantity(productId, delta) {
                     Phone: currentUser.phone || '',
                     Email: currentUser.email || '',
                     Inn: currentUser.inn || '',
+                    Comment: document.getElementById('order-comment').value.trim(),
                     Items: cart.map(item => ({ name: item.name, sku: item.sku, quantity: item.quantity, price: item.price })),
                     Total: cart.reduce((sum, item) => sum + item.price * item.quantity, 0),
                     date: new Date().toISOString(),
