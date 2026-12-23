@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Интернет-магазин: каталог товаров, поиск по артикулу, корзина и оформление заказа онлайн.">
+    <link rel="canonical" href="https://example.com/">
     <title>Интернет-магазин</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -10,6 +12,16 @@
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
             background: #f5f7fa;
             min-height: 100vh;
+        }
+        
+        .sr-only {
+            position: absolute;
+            width: 1px; height: 1px;
+            padding: 0; margin: -1px;
+            overflow: hidden;
+            clip: rect(0,0,0,0);
+            white-space: nowrap;
+            border: 0;
         }
         
         /* ШАПКА */
@@ -218,23 +230,24 @@
         <div class="logo">🛍️ МойМагазин</div>
         <div class="header-center">
             <div class="search-box">
+                <label for="global-search" class="sr-only">Поиск товаров</label>
                 <input type="text" id="global-search" placeholder="🔍 Поиск товаров по названию или артикулу..." 
                        autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" 
                        data-form-type="other">
-                <button class="clear-search" id="clear-search" onclick="clearSearch()">✕</button>
+                <button class="clear-search" id="clear-search" type="button">✕</button>
             </div>
         </div>
         <div class="header-actions">
-            <button class="cart-btn" onclick="openCart()">🛒 Корзина (<span id="cart-count">0</span>)</button>
+            <button class="cart-btn" id="open-cart-btn" type="button">🛒 Корзина (<span id="cart-count">0</span>)</button>
             <div id="auth-section">
-                <button class="login-btn" onclick="openLogin()">Войти</button>
+                <button class="login-btn" id="open-login-btn" type="button">Войти</button>
             </div>
         </div>
     </header>
 
     <!-- ФИЛЬТР КАТЕГОРИЙ -->
     <div class="filter-bar" id="category-filter">
-        <button class="filter-btn active" onclick="filterProducts('Все')">Все</button>
+        <button class="filter-btn active" type="button" data-category="Все">Все</button>
     </div>
 
     <!-- КАТАЛОГ -->
@@ -248,36 +261,45 @@
     <!-- МОДАЛКА КОРЗИНЫ -->
     <div class="modal" id="cart-modal">
         <div class="modal-content">
-            <span class="close-btn" onclick="closeCart()">&times;</span>
+            <span class="close-btn" id="close-cart-btn">&times;</span>
             <h2>🛒 Ваша корзина</h2>
             <div id="cart-items"></div>
             <div class="cart-total" id="cart-total">Итого: 0 ₽</div>
+            <label for="order-comment" class="sr-only">Комментарий к заказу</label>
             <textarea id="order-comment" placeholder="💬 Комментарий к заказу (например: 'Срочно, нужно до 25.12' или 'Позвонить за час до доставки')" style="width:100%; padding:12px; border:2px solid #e0e0e0; border-radius:8px; font-size:14px; margin-bottom:15px; font-family:inherit; resize:vertical; min-height:60px;"></textarea>
-            <button class="checkout-btn" onclick="checkout()">Оформить заказ</button>
+            <button class="checkout-btn" id="checkout-btn" type="button">Оформить заказ</button>
         </div>
     </div>
 
     <!-- МОДАЛКА ВХОДА/РЕГИСТРАЦИИ -->
     <div class="modal" id="auth-modal">
         <div class="modal-content">
-            <span class="close-btn" onclick="closeAuth()">&times;</span>
+            <span class="close-btn" id="close-auth-btn">&times;</span>
             <div id="login-form">
                 <h2>Вход в аккаунт</h2>
+                <label for="login-username" class="sr-only">Логин</label>
                 <input type="text" id="login-username" placeholder="Логин" autocomplete="off">
+                <label for="login-password" class="sr-only">Пароль</label>
                 <input type="password" id="login-password" placeholder="Пароль" autocomplete="new-password">
-                <button class="form-btn" onclick="login()">Войти</button>
-                <p class="switch-form" onclick="showRegister()">Нет аккаунта? Зарегистрироваться</p>
+                <button class="form-btn" id="login-submit-btn" type="button">Войти</button>
+                <p class="switch-form" id="show-register">Нет аккаунта? Зарегистрироваться</p>
             </div>
             <div id="register-form" style="display:none;">
                 <h2>Регистрация</h2>
+                <label for="reg-username" class="sr-only">Логин</label>
                 <input type="text" id="reg-username" placeholder="Логин" autocomplete="off">
+                <label for="reg-password" class="sr-only">Пароль</label>
                 <input type="password" id="reg-password" placeholder="Пароль" autocomplete="new-password">
+                <label for="reg-name" class="sr-only">ФИО или название организации</label>
                 <input type="text" id="reg-name" placeholder="ФИО / Название организации">
+                <label for="reg-phone" class="sr-only">Телефон</label>
                 <input type="tel" id="reg-phone" placeholder="Телефон (+7...)">
+                <label for="reg-email" class="sr-only">Email</label>
                 <input type="email" id="reg-email" placeholder="Email">
+                <label for="reg-inn" class="sr-only">ИНН</label>
                 <input type="text" id="reg-inn" placeholder="ИНН (необязательно)">
-                <button class="form-btn" onclick="register()">Зарегистрироваться</button>
-                <p class="switch-form" onclick="showLogin()">Уже есть аккаунт? Войти</p>
+                <button class="form-btn" id="register-submit-btn" type="button">Зарегистрироваться</button>
+                <p class="switch-form" id="show-login">Уже есть аккаунт? Войти</p>
             </div>
         </div>
     </div>
@@ -285,14 +307,15 @@
     <!-- МОДАЛКА АДМИНКИ -->
     <div class="modal" id="admin-modal">
         <div class="modal-content" style="max-width: 700px;">
-            <span class="close-btn" onclick="closeAdmin()">&times;</span>
+            <span class="close-btn" id="close-admin-btn">&times;</span>
             <h2>⚙️ Управление магазином</h2>
             
             <div class="admin-section">
                 <h3>📂 Категории товаров</h3>
                 <div style="display:flex; gap:10px; margin-bottom:15px;">
+                    <label for="new-category-name" class="sr-only">Название новой категории</label>
                     <input type="text" id="new-category-name" placeholder="Название новой категории" style="margin-bottom:0;" autocomplete="off">
-                    <button class="form-btn" style="width:auto; margin-bottom:0;" onclick="addCategory()">Добавить</button>
+                    <button class="form-btn" id="add-category-btn" style="width:auto; margin-bottom:0;" type="button">Добавить</button>
                 </div>
                 <div id="admin-categories-list"></div>
             </div>
@@ -300,10 +323,14 @@
             <div class="admin-section">
                 <h3 id="form-title">Добавить новый товар</h3>
                 <input type="hidden" id="editing-product-id">
+                <label for="new-product-name" class="sr-only">Наименование товара</label>
                 <input type="text" id="new-product-name" placeholder="Наименование товара" autocomplete="off">
+                <label for="new-product-sku" class="sr-only">Артикул</label>
                 <input type="text" id="new-product-sku" placeholder="Артикул (например, NB-001)" autocomplete="off">
                 <div style="display:flex; gap:10px;">
+                    <label for="new-product-price" class="sr-only">Цена</label>
                     <input type="number" id="new-product-price" placeholder="Цена" style="flex:1;">
+                    <label for="new-product-status" class="sr-only">Статус</label>
                     <select id="new-product-status" style="flex:1;">
                         <option value="Обычный">Обычный</option>
                         <option value="Хит">Хит</option>
@@ -311,15 +338,20 @@
                         <option value="Низкий">Низкий</option>
                     </select>
                 </div>
+                <label for="new-product-category" class="sr-only">Категория</label>
                 <select id="new-product-category"><option value="">-- Выберите категорию --</option></select>
+                <label for="new-product-seasonality" class="sr-only">Сезонность</label>
                 <input type="text" id="new-product-seasonality" placeholder="Сезонность (например, Всесезонный, Летний, Зимний)" autocomplete="off">
+                <label for="new-product-desc" class="sr-only">Описание товара</label>
                 <textarea id="new-product-desc" placeholder="Описание товара" rows="3"></textarea>
+                <label for="new-product-image" class="sr-only">URL картинки</label>
                 <input type="text" id="new-product-image" placeholder="URL картинки (необязательно)" autocomplete="off">
-                <button class="form-btn" id="save-btn" onclick="saveProduct()">➕ Добавить товар</button>
-                <button class="cancel-btn" id="cancel-btn" onclick="cancelEdit()">❌ Отмена</button>
+                <button class="form-btn" id="save-btn" type="button">➕ Добавить товар</button>
+                <button class="cancel-btn" id="cancel-btn" type="button">❌ Отмена</button>
             </div>
             
             <h3 style="margin-bottom: 15px;">Существующие товары</h3>
+            <label for="admin-product-search" class="sr-only">Поиск по товарам</label>
             <input type="text" class="admin-search" id="admin-product-search" placeholder="🔍 Поиск по названию или артикулу..." autocomplete="off">
             <div id="admin-products-list"></div>
         </div>
@@ -332,6 +364,7 @@
         const USERS_BIN_ID = '6b27c40c1b791d55a10090ee';
         const API_KEY = '$2a$10$LuXh628/bq1TBgvGpEWo8emZVVwfQQLZd7Adh5k9dh8xG5LgHzYSK';
         const BASE_URL = 'https://api.jsonbin.io/v3/b';
+        const PLACEHOLDER = 'https://via.placeholder.com/400x200?text=Нет+фото';
 
         // === СОСТОЯНИЕ ===
         let products = [];
@@ -342,6 +375,21 @@
         let cart = JSON.parse(localStorage.getItem('cart')) || [];
         let currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
 
+        // === УТИЛИТЫ ===
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function handleImageError(img) {
+            img.onerror = null;
+            img.src = PLACEHOLDER;
+        }
+
         // === ИНИЦИАЛИЗАЦИЯ ===
         document.addEventListener('DOMContentLoaded', () => {
             loadData();
@@ -349,7 +397,6 @@
             updateCartCount();
             updateAuthUI();
             
-            // Принудительно очищаем поиск при загрузке
             const searchInput = document.getElementById('global-search');
             searchInput.value = '';
             currentSearch = '';
@@ -359,9 +406,30 @@
                 document.getElementById('clear-search').style.display = currentSearch ? 'block' : 'none';
                 renderProducts();
             });
+
+            document.getElementById('clear-search').addEventListener('click', clearSearch);
+            document.getElementById('open-cart-btn').addEventListener('click', openCart);
+            document.getElementById('close-cart-btn').addEventListener('click', closeCart);
+            document.getElementById('checkout-btn').addEventListener('click', checkout);
+            document.getElementById('open-login-btn').addEventListener('click', openLogin);
+            document.getElementById('close-auth-btn').addEventListener('click', closeAuth);
+            document.getElementById('login-submit-btn').addEventListener('click', login);
+            document.getElementById('register-submit-btn').addEventListener('click', register);
+            document.getElementById('show-register').addEventListener('click', showRegister);
+            document.getElementById('show-login').addEventListener('click', showLogin);
+            document.getElementById('close-admin-btn').addEventListener('click', closeAdmin);
+            document.getElementById('add-category-btn').addEventListener('click', addCategory);
+            document.getElementById('save-btn').addEventListener('click', saveProduct);
+            document.getElementById('cancel-btn').addEventListener('click', cancelEdit);
             
             document.getElementById('admin-product-search').addEventListener('input', function() {
                 renderAdminProducts();
+            });
+
+            // Делегирование для фильтра категорий
+            document.getElementById('category-filter').addEventListener('click', (e) => {
+                const btn = e.target.closest('.filter-btn');
+                if (btn && btn.dataset.category) filterProducts(btn.dataset.category);
             });
         });
 
@@ -407,9 +475,9 @@
         // === КАТЕГОРИИ И ФИЛЬТР ===
         function renderCategories() {
             const filterBar = document.getElementById('category-filter');
-            filterBar.innerHTML = '<button class="filter-btn ' + (currentFilter === 'Все' ? 'active' : '') + '" onclick="filterProducts(\'Все\')">Все</button>';
+            filterBar.innerHTML = `<button class="filter-btn ${currentFilter === 'Все' ? 'active' : ''}" type="button" data-category="Все">Все</button>`;
             categories.forEach(cat => {
-                filterBar.innerHTML += `<button class="filter-btn ${currentFilter === cat ? 'active' : ''}" onclick="filterProducts('${cat}')">${cat}</button>`;
+                filterBar.innerHTML += `<button class="filter-btn ${currentFilter === cat ? 'active' : ''}" type="button" data-category="${escapeHtml(cat)}">${escapeHtml(cat)}</button>`;
             });
             updateCategorySelect();
             renderAdminCategories();
@@ -447,24 +515,27 @@
                 if (p.status === 'Хит') badgeHtml += '<span class="badge badge-hit">🔥 Хит</span>';
                 else if (p.status === 'Новинка') badgeHtml += '<span class="badge badge-new">Новинка</span>';
                 else if (p.status === 'Распродажа') badgeHtml += '<span class="badge badge-sale">Распродажа</span>';
-                if (p.category) badgeHtml += `<span class="badge badge-category">${p.category}</span>`;
+                if (p.category) badgeHtml += `<span class="badge badge-category">${escapeHtml(p.category)}</span>`;
                 
-                let seasonHtml = '';
-                if (p.seasonality === 'Зимний') seasonHtml = '❄️ ';
-                else if (p.seasonality === 'Летний') seasonHtml = '☀️ ';
-                else if (p.seasonality === 'Всесезонный') seasonHtml = '🔄 ';
+                const seasonMap = { 'Зимний': '❄️ ', 'Летний': '☀️ ', 'Всесезонный': '🔄 ' };
+                const seasonHtml = seasonMap[p.seasonality] || '';
                 
                 return `
                 <div class="product-card">
-                    <img src="${p.image || 'https://via.placeholder.com/400x200?text=Нет+фото'}" alt="${p.name}" class="product-image" onerror="this.onerror=null;this.src='https://via.placeholder.com/400x200?text=Нет+фото';">
+                    <img src="${escapeHtml(p.image) || PLACEHOLDER}" 
+                         alt="${escapeHtml(p.name)}" 
+                         class="product-image" 
+                         width="400" height="200"
+                         loading="lazy"
+                         onerror="handleImageError(this)">
                     <div class="product-info">
-                        <div class="product-name">${seasonHtml}${p.name}</div>
-                        <div class="product-sku">Артикул: ${p.sku || '—'}</div>
+                        <div class="product-name">${seasonHtml}${escapeHtml(p.name)}</div>
+                        <div class="product-sku">Артикул: ${escapeHtml(p.sku) || '—'}</div>
                         <div class="badges">${badgeHtml}</div>
-                        <div class="product-description">${p.description || ''}</div>
+                        <div class="product-description">${escapeHtml(p.description)}</div>
                         <div class="product-footer">
                             <div class="product-price">${p.price.toLocaleString()} ₽</div>
-                            <button class="add-to-cart" onclick="addToCart(${p.id})">В корзину</button>
+                            <button class="add-to-cart" type="button" onclick="addToCart(${p.id})">В корзину</button>
                         </div>
                     </div>
                 </div>`;
@@ -510,16 +581,16 @@
                 return `
                     <div class="cart-item">
                         <div class="cart-item-info">
-                            <div class="cart-item-name">${item.name}</div>
+                            <div class="cart-item-name">${escapeHtml(item.name)}</div>
                             <div style="display:flex; align-items:center; gap:10px; margin-top:5px;">
-                                <button onclick="changeQuantity(${item.id}, -1)" style="background:#667eea; color:white; border:none; width:30px; height:30px; border-radius:5px; cursor:pointer; font-size:18px;">−</button>
+                                <button type="button" onclick="changeQuantity(${item.id}, -1)" style="background:#667eea; color:white; border:none; width:30px; height:30px; border-radius:5px; cursor:pointer; font-size:18px;">−</button>
                                 <span style="font-weight:bold; min-width:30px; text-align:center;">${item.quantity}</span>
-                                <button onclick="changeQuantity(${item.id}, 1)" style="background:#667eea; color:white; border:none; width:30px; height:30px; border-radius:5px; cursor:pointer; font-size:18px;">+</button>
+                                <button type="button" onclick="changeQuantity(${item.id}, 1)" style="background:#667eea; color:white; border:none; width:30px; height:30px; border-radius:5px; cursor:pointer; font-size:18px;">+</button>
                                 <span style="margin-left:10px; color:#666;">× ${item.price.toLocaleString()} ₽</span>
                             </div>
                         </div>
                         <div class="cart-item-price">${itemTotal.toLocaleString()} ₽</div>
-                        <button class="remove-btn" onclick="removeFromCart(${item.id})" style="margin-left:15px;">✕</button>
+                        <button class="remove-btn" type="button" onclick="removeFromCart(${item.id})" style="margin-left:15px;">✕</button>
                     </div>`;
             }).join('');
             totalEl.textContent = `Итого: ${total.toLocaleString()} ₽`;
@@ -631,10 +702,14 @@
         function updateAuthUI() {
             const section = document.getElementById('auth-section');
             if (currentUser) {
-                let adminBtn = currentUser.role === 'manager' ? '<button class="login-btn" onclick="openAdmin()" style="background: rgba(255,193,7,0.3);">⚙️ Админка</button>' : '';
-                section.innerHTML = `<div class="user-info">${adminBtn}<span>👤 ${currentUser.name}</span><button class="login-btn" onclick="logout()">Выйти</button></div>`;
+                let adminBtn = currentUser.role === 'manager' ? '<button class="login-btn" id="open-admin-btn" type="button" style="background: rgba(255,193,7,0.3);">⚙️ Админка</button>' : '';
+                section.innerHTML = `<div class="user-info">${adminBtn}<span>👤 ${escapeHtml(currentUser.name)}</span><button class="login-btn" id="logout-btn" type="button">Выйти</button></div>`;
+                const adminBtnEl = document.getElementById('open-admin-btn');
+                if (adminBtnEl) adminBtnEl.addEventListener('click', openAdmin);
+                document.getElementById('logout-btn').addEventListener('click', logout);
             } else {
-                section.innerHTML = '<button class="login-btn" onclick="openLogin()">Войти</button>';
+                section.innerHTML = '<button class="login-btn" id="open-login-btn" type="button">Войти</button>';
+                document.getElementById('open-login-btn').addEventListener('click', openLogin);
             }
         }
         function logout() { currentUser = null; localStorage.removeItem('currentUser'); updateAuthUI(); showNotification('👋 Вы вышли из аккаунта'); }
@@ -654,13 +729,16 @@
             const container = document.getElementById('admin-categories-list');
             if (categories.length === 0) { container.innerHTML = '<p style="color:#999;">Нет категорий</p>'; return; }
             container.innerHTML = categories.map((cat, index) => `
-                <div class="admin-list-item"><span>📁 ${cat}</span><button class="remove-btn" onclick="deleteCategory(${index})">🗑️</button></div>`).join('');
+                <div class="admin-list-item"><span>📁 ${escapeHtml(cat)}</span><button class="remove-btn" type="button" data-delete-category="${index}">🗑️</button></div>`).join('');
+            container.querySelectorAll('[data-delete-category]').forEach(btn => {
+                btn.addEventListener('click', () => deleteCategory(parseInt(btn.dataset.deleteCategory, 10)));
+            });
         }
         function updateCategorySelect() {
             const select = document.getElementById('new-product-category');
             const currentVal = select.value;
             select.innerHTML = '<option value="">-- Выберите категорию --</option>';
-            categories.forEach(cat => { select.innerHTML += `<option value="${cat}" ${cat === currentVal ? 'selected' : ''}>${cat}</option>`; });
+            categories.forEach(cat => { select.innerHTML += `<option value="${escapeHtml(cat)}" ${cat === currentVal ? 'selected' : ''}>${escapeHtml(cat)}</option>`; });
         }
         async function addCategory() {
             const name = document.getElementById('new-category-name').value.trim();
@@ -688,9 +766,15 @@
             if (filtered.length === 0) { container.innerHTML = '<p style="color:#999; text-align:center; padding: 20px;">Товары не найдены</p>'; return; }
             container.innerHTML = filtered.map(p => `
                 <div class="admin-list-item">
-                    <div><strong>${p.name}</strong> (${p.sku || 'без артикула'})<br><small style="color:#667eea;">${p.price.toLocaleString()} ₽ | ${p.category || 'Без категории'} | ${p.status || 'Обычный'}</small></div>
-                    <div><button class="edit-btn" onclick="editProduct(${p.id})">✏️</button><button class="remove-btn" onclick="deleteProduct(${p.id})">🗑️</button></div>
+                    <div><strong>${escapeHtml(p.name)}</strong> (${escapeHtml(p.sku) || 'без артикула'})<br><small style="color:#667eea;">${p.price.toLocaleString()} ₽ | ${escapeHtml(p.category) || 'Без категории'} | ${escapeHtml(p.status) || 'Обычный'}</small></div>
+                    <div><button class="edit-btn" type="button" data-edit-product="${p.id}">✏️</button><button class="remove-btn" type="button" data-delete-product="${p.id}">🗑️</button></div>
                 </div>`).join('');
+            container.querySelectorAll('[data-edit-product]').forEach(btn => {
+                btn.addEventListener('click', () => editProduct(parseInt(btn.dataset.editProduct, 10)));
+            });
+            container.querySelectorAll('[data-delete-product]').forEach(btn => {
+                btn.addEventListener('click', () => deleteProduct(parseInt(btn.dataset.deleteProduct, 10)));
+            });
         }
 
         async function saveProduct() {
